@@ -73,6 +73,11 @@ function PageTrackingInner() {
 // statically render all routes at build time.
 
 export function PageTracking() {
+  // Stored consent must be read before the inner component mounts. Otherwise it
+  // would treat consent being restored as a navigation and log the page twice.
+  const { initialized } = useCookieConsent();
+  if (!initialized) return null;
+
   return (
     <Suspense fallback={null}>
       <PageTrackingInner />

@@ -49,6 +49,7 @@ the committed `dist/` is out of date relative to source.
 
 ### Design patterns
 
+- **Always render children**: `CookieProvider` wraps the whole site, so it must never return `null` while waiting for localStorage; that sends every page out as empty HTML. It exposes `initialized` from `useCookieConsent()` instead, and the banner and `PageTracking` templates wait for it.
 - **Dependency injection**: `CookieProvider` accepts `analyticsService` and `consentApi` as props rather than importing implementations directly. This keeps the package framework-agnostic.
 - **localStorage as source of truth**: Consent preferences are written to localStorage first; the API log is a secondary fire-and-forget side effect.
 - **Module-level modal opener**: `registerPreferencesOpener()` stores a callback at module scope so the preferences modal can be opened from outside React (e.g., `window.openCookieManager()`).

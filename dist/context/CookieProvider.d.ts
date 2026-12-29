@@ -49,6 +49,12 @@ export interface CookieProviderConfig {
     cookieProfile?: SiteCookieProfile;
 }
 interface CookieContextValue {
+    /**
+     * False during server rendering and until stored consent has been read.
+     * Anything that depends on the visitor's choice (banner, page tracking) must
+     * wait for it.
+     */
+    initialized: boolean;
     preferences: CookiePreferences;
     hasConsent: boolean;
     updatePreferences: (prefs: CookiePreferences, method?: ConsentEvent["consent"]["method"]) => void;
@@ -72,5 +78,5 @@ export declare function registerPreferencesOpener(fn: () => void): void;
 export declare function CookieProvider({ children, config, }: {
     children: ReactNode;
     config: CookieProviderConfig;
-}): import("react/jsx-runtime").JSX.Element | null;
+}): import("react/jsx-runtime").JSX.Element;
 export {};
