@@ -32,17 +32,18 @@ const bannerEnabled =
   COOKIE_CONFIG.enabled && profileRequiresBanner(COOKIE_CONFIG.cookieProfile);
 
 export function CookieBanner() {
-  const { hasConsent, updatePreferences, openPreferences } = useCookieConsent();
+  const { initialized, hasConsent, updatePreferences, openPreferences } =
+    useCookieConsent();
 
   // Only show after client-side hydration to prevent SSR mismatch
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // Show as soon as we know consent is absent. The provider returns null
-    // until it has hydrated/initialized, so there's no pre-hydration flash to
-    // hide — the old 600ms timer just delayed the banner with no benefit.
-    setVisible(bannerEnabled && !hasConsent);
-  }, [hasConsent]);
+    // Show as soon as we know consent is absent. The page renders before stored
+    // consent has been read, so wait for `initialized` or the banner flashes
+    // for visitors who have already chosen.
+    setVisible(bannerEnabled && initialized && !hasConsent);
+  }, [initialized, hasConsent]);
 
   if (!visible) return null;
 

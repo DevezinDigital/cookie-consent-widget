@@ -218,6 +218,30 @@ events to Neon Postgres. One-time setup:
 
 ---
 
+## Upgrading a site from before the `initialized` flag
+
+Earlier versions of `CookieProvider` rendered nothing until they had read
+`localStorage`. Because the provider wraps the whole site, every page was sent
+with no content in its HTML. The provider now always renders the page and
+exposes `initialized` from `useCookieConsent()`.
+
+**Update these scaffolded files together with the package.** They live in your
+site, so updating the package alone does not change them:
+
+1. `components/cookies/CookieBanner.tsx`: only show the banner once
+   `initialized` is true. Otherwise it can flash for visitors who already chose.
+2. `components/cookies/PageTracking.tsx`: return `null` until `initialized` is
+   true. Otherwise a returning visitor's first page is counted twice.
+
+Copy both changes from `templates/nextjs/components/cookies/`. If you have your
+own components that read `hasConsent` or `preferences`, make them wait too.
+
+To confirm the fix, open View Page Source on the site and search for a sentence
+from the page. If your browser tests or uptime monitor load a page that needs
+external data, they may now see errors that the blank page used to hide.
+
+---
+
 ## Package exports
 
 ```ts

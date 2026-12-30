@@ -91,6 +91,12 @@ const ALL_CATEGORIES_PROFILE: SiteCookieProfile = {
 // ─── Context types ────────────────────────────────────────────────────────────
 
 interface CookieContextValue {
+  /**
+   * False during server rendering and until stored consent has been read.
+   * Anything that depends on the visitor's choice (banner, page tracking) must
+   * wait for it.
+   */
+  initialized: boolean;
   preferences: CookiePreferences;
   hasConsent: boolean;
   updatePreferences: (
@@ -164,9 +170,9 @@ export function CookieProvider({
   const requiresBanner = profileRequiresBanner(profile);
 
   // Hydrate from localStorage. Runs in useEffect (not a useState initializer)
-  // because localStorage is browser-only and would throw during SSR. We render
-  // null until `initialized` flips true, so the banner never flashes before
-  // we've checked for existing consent.
+  // because localStorage is browser-only and would throw during SSR. The banner
+  // waits for `initialized`, so it never flashes before we've checked for
+  // existing consent.
   useEffect(() => {
     try {
       const consentRaw = localStorage.getItem(CONSENT_STORAGE_KEY);
@@ -286,12 +292,12 @@ export function CookieProvider({
     [hasConsent, preferences.analytics, analyticsService],
   );
 
-  // Don't render children until we've checked localStorage
-  if (!initialized) return null;
-
+  // Always render children, even before `initialized`. This provider wraps the
+  // whole site, so returning null here would send every page out as empty HTML.
   return (
     <CookieContext.Provider
       value={{
+        initialized,
         preferences,
         hasConsent,
         updatePreferences,

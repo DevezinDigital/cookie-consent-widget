@@ -326,9 +326,9 @@ function CookieProvider({ children, config, }) {
     const profile = config.cookieProfile ?? ALL_CATEGORIES_PROFILE;
     const requiresBanner = profileRequiresBanner(profile);
     // Hydrate from localStorage. Runs in useEffect (not a useState initializer)
-    // because localStorage is browser-only and would throw during SSR. We render
-    // null until `initialized` flips true, so the banner never flashes before
-    // we've checked for existing consent.
+    // because localStorage is browser-only and would throw during SSR. The banner
+    // waits for `initialized`, so it never flashes before we've checked for
+    // existing consent.
     useEffect(() => {
         try {
             const consentRaw = localStorage.getItem(CONSENT_STORAGE_KEY);
@@ -427,10 +427,10 @@ function CookieProvider({ children, config, }) {
             analyticsService.trackEvent(name, params);
         }
     }, [hasConsent, preferences.analytics, analyticsService]);
-    // Don't render children until we've checked localStorage
-    if (!initialized)
-        return null;
+    // Always render children, even before `initialized`. This provider wraps the
+    // whole site, so returning null here would send every page out as empty HTML.
     return (jsx(CookieContext.Provider, { value: {
+            initialized,
             preferences,
             hasConsent,
             updatePreferences,
